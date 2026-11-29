@@ -1,3 +1,5 @@
+import { marketingEvent, setupMarketing } from './marketing.js';
+
 const masterListing = {
   barfoot: 'https://www.barfoot.co.nz/property/residential/waitakere-city/henderson/townhouse/943775',
   tradeMe: 'https://www.trademe.co.nz/a/property/new-homes/new-townhouse-terraced/auckland/waitakere-city/henderson/listing/6213038514'
@@ -14,7 +16,6 @@ function track(name, data = {}) {
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event: name, ...data });
   if (typeof window.gtag === 'function') window.gtag('event', name, data);
-  if (typeof window.fbq === 'function') window.fbq('trackCustom', name, data);
 }
 
 function listing(unit, provider) {
@@ -78,6 +79,14 @@ function render() {
 
 function openEnquiry(unit = '') { document.querySelector('#unit').value = unit || ''; document.querySelector('#enquiry').showModal(); track('enquiry_opened', { unit: String(unit || 'development') }); }
 render();
+setupMarketing();
+document.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (!link) return;
+  if (link.matches('.hero .actions a[href="#residences"]')) marketingEvent('ExploreHomes');
+  if (link.matches('.residence-copy a[href^="https://www.barfoot.co.nz/"]')) marketingEvent('PropertyListingClick');
+  if (link.matches('.story-copy a[href^="https://www.trademe.co.nz/"]')) marketingEvent('ContactSalesTeam');
+});
 const viewingForm = document.querySelector('#viewing-form');
 if (viewingForm) {
   const status = document.querySelector('#viewing-status');
@@ -112,7 +121,7 @@ if (viewingForm) {
     try {
       const response = await fetch('/api/viewing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(data)) });
       if (!response.ok) throw new Error();
-      viewingForm.reset(); status.textContent = 'Your request has been sent. We’ll be in touch to arrange your viewing.';
+      viewingForm.reset(); status.textContent = 'Your request has been sent. We’ll be in touch to arrange your viewing.'; marketingEvent('Lead', true);
     } catch { status.textContent = 'Your request was not sent. Please try again.'; }
     finally { if (widget !== undefined) window.turnstile.reset(widget); sending = false; updateValidity(); }
   });
