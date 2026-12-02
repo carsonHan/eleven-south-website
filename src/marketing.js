@@ -23,9 +23,9 @@ function startPixel() {
   } catch { /* Tracking must never prevent site use. */ }
 }
 
-export function marketingEvent(name, standard = false) {
+export function marketingEvent(name, standard = false, parameters) {
   if (!production || consent === 'declined' || !initialized) return;
-  try { if (typeof window.fbq === 'function') window.fbq(standard ? 'track' : 'trackCustom', name); } catch { /* Ad blockers must not affect navigation. */ }
+  try { if (typeof window.fbq === 'function') { if (parameters === undefined) window.fbq(standard ? 'track' : 'trackCustom', name); else window.fbq(standard ? 'track' : 'trackCustom', name, parameters); } } catch { /* Ad blockers must not affect navigation. */ }
 }
 
 export function setupMarketing() {

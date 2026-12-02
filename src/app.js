@@ -49,7 +49,7 @@ function unitCard(unit) {
   const photoAlt = { 2: 'Unit 2 open-plan kitchen and dining area', 4: 'Unit 4 exterior', 5: 'Unit 5 living and dining area', 6: 'Unit 6 kitchen, dining and living area' }[unit];
   return `<article class="residence ${unit === 2 ? 'under-contract' : 'available'}">
     <div class="residence-image image-placeholder image-${unit}${photoAlt ? ' has-photo' : ''}">${photoAlt ? `<img src="/unit-${unit}.jpg" alt="${photoAlt}">` : '<span>Image placeholder · completed development photography</span>'}<b>Unit ${unit}</b></div>
-    <div class="residence-copy"><div class="residence-card-topline"><span class="status-badge">${card.status}</span><span class="residence-label">Residence ${unit}</span></div><h3>${card.headline}</h3><div class="property-specs">${card.specs.map(([type, label]) => `<span class="property-spec">${specIcon(type)}<span>${label}</span></span>`).join('')}</div><p class="property-features">${card.features}</p><a href="${card.url}" class="text-link" target="_blank" rel="noopener noreferrer">${unit === 2 ? 'View property listing' : 'View property details'} <span>↗</span></a></div>
+    <div class="residence-copy"><div class="residence-card-topline"><span class="status-badge">${card.status}</span><span class="residence-label">Residence ${unit}</span></div><h3>${card.headline}</h3><div class="property-specs">${card.specs.map(([type, label]) => `<span class="property-spec">${specIcon(type)}<span>${label}</span></span>`).join('')}</div><p class="property-features">${card.features}</p><a href="${card.url}" class="text-link" data-residence="${unit}" target="_blank" rel="noopener noreferrer">${unit === 2 ? 'View property listing' : 'View property details'} <span>↗</span></a></div>
   </article>`;
 }
 
@@ -84,7 +84,21 @@ document.addEventListener('click', event => {
   const link = event.target.closest('a');
   if (!link) return;
   if (link.matches('.hero .actions a[href="#residences"]')) marketingEvent('ExploreHomes');
-  if (link.matches('.residence-copy a[href^="https://www.barfoot.co.nz/"]')) marketingEvent('PropertyListingClick');
+  if (link.matches('.residence-copy a[href^="https://www.barfoot.co.nz/"]')) {
+    const unit = Number(link.dataset.residence);
+    const card = cardContent[unit];
+    if (card) {
+      const spec = type => card.specs.find(([name]) => name === type)?.[1];
+      marketingEvent('PropertyListingClick', false, {
+        residence_id: String(unit),
+        bedrooms: Number.parseInt(spec('bed'), 10),
+        study: Boolean(spec('study')),
+        floor_area: Number.parseFloat(spec('ruler')),
+        listing_platform: 'Barfoot & Thompson'
+      });
+      if ([4, 5, 6].includes(unit)) marketingEvent(`Residence${unit}Click`);
+    } else marketingEvent('PropertyListingClick');
+  }
   if (link.matches('.story-copy a[href^="https://www.trademe.co.nz/"]')) marketingEvent('ContactSalesTeam');
 });
 const viewingForm = document.querySelector('#viewing-form');
