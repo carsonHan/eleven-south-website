@@ -1,4 +1,5 @@
 import { marketingEvent, setupMarketing } from './marketing.js';
+import { enquiryMarkup, setupEnquiry } from './enquiry.js';
 
 const masterListing = {
   barfoot: 'https://www.barfoot.co.nz/property/residential/waitakere-city/henderson/townhouse/943775',
@@ -49,12 +50,12 @@ function unitCard(unit) {
   const photoAlt = { 2: 'Unit 2 open-plan kitchen and dining area', 4: 'Unit 4 exterior', 5: 'Unit 5 living and dining area', 6: 'Unit 6 kitchen, dining and living area' }[unit];
   return `<article class="residence ${unit === 2 ? 'under-contract' : 'available'}">
     <div class="residence-image image-placeholder image-${unit}${photoAlt ? ' has-photo' : ''}">${photoAlt ? `<img src="/unit-${unit}.jpg" alt="${photoAlt}">` : '<span>Image placeholder · completed development photography</span>'}<b>Unit ${unit}</b></div>
-    <div class="residence-copy"><div class="residence-card-topline"><span class="status-badge">${card.status}</span><span class="residence-label">Residence ${unit}</span></div><h3>${card.headline}</h3><div class="property-specs">${card.specs.map(([type, label]) => `<span class="property-spec">${specIcon(type)}<span>${label}</span></span>`).join('')}</div><p class="property-features">${card.features}</p><a href="${card.url}" class="text-link" data-residence="${unit}" target="_blank" rel="noopener noreferrer">${unit === 2 ? 'View property listing' : 'View property details'} <span>↗</span></a></div>
+    <div class="residence-copy"><div class="residence-card-topline"><span class="status-badge">${card.status}</span><span class="residence-label">Residence ${unit}</span></div><h3>${card.headline}</h3><div class="property-specs">${card.specs.map(([type, label]) => `<span class="property-spec">${specIcon(type)}<span>${label}</span></span>`).join('')}</div><p class="property-features">${card.features}</p><a href="${card.url}" class="text-link" data-residence="${unit}" target="_blank" rel="noopener noreferrer">${unit === 2 ? 'View property listing' : 'View property details'} <span>↗</span></a>${unit !== 2 ? `<a href="#enquire" class="text-link enquiry-card-link" data-enquiry-cta="price_guidance" data-residence-choice="${unit}" data-cta-source="residence_card">Request Price Guidance <span>→</span></a>` : ''}</div>
   </article>`;
 }
 
 function mobileActions(unit = 'development') {
-  if (unit === 'development') return `<aside class="mobile-action-bar home-actions" aria-label="Quick actions"><a href="#residences">Explore homes <span aria-hidden="true">→</span></a><a href="#enquire">Make a booking <span aria-hidden="true">↗</span></a></aside>`;
+  if (unit === 'development') return `<aside class="mobile-action-bar home-actions" aria-label="Quick actions"><a href="#enquire" data-enquiry-cta="price_guidance" data-cta-source="sticky_mobile_bar"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v12H9l-5 4z"/></svg>Price Guidance</a><a href="#enquire" data-enquiry-cta="private_viewing" data-cta-source="sticky_mobile_bar"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Book a Viewing</a></aside>`;
   const listingLabel = unit === 'development' ? 'View on Trade Me' : 'Development listing';
   return `<aside class="mobile-action-bar" aria-label="Quick actions"><button class="mobile-listing listing" data-unit="${unit}" data-provider="tradeMe">${listingLabel}</button><button class="mobile-viewing open-enquiry" data-unit="${unit === 'development' ? '' : unit}">Arrange viewing</button></aside>`;
 }
@@ -73,7 +74,7 @@ function render() {
   <section id="story" class="story"><div class="story-image story-video-panel"><video class="story-video" controls playsinline preload="metadata" controlslist="nofullscreen nodownload" poster="/development-video-poster.jpg"><source src="/development-tour.mp4" type="video/mp4">Your browser does not support video playback.</video></div><div class="story-copy"><p class="eyebrow">Eleven South</p><h2>Designed for the way you live.</h2><p>Modern living, without the unnecessary complexity. Enjoy light-filled interiors, thoughtfully designed layouts, practical storage and dedicated parking — all in a brand-new home that's easy to make your own.</p><p>Whether you're buying your first home or looking for a little more room to grow, discover a home that fits your lifestyle today and tomorrow.</p><a href="https://www.trademe.co.nz/a/property/new-homes/new-townhouse-terraced/auckland/waitakere-city/henderson/listing/6213038514" class="text-link" target="_blank" rel="noopener noreferrer">Contact sales team <span>↗</span></a></div></section>
   <section class="quality section"><div><p class="eyebrow">Designed to last</p><h2>The details<br>matter.</h2></div><div class="quality-list"><div><span>01</span><h3>Completed homes</h3><p>No construction wait. No buying off the plans. Step inside and experience your brand-new home before making your decision.</p></div><div><span>02</span><h3>Future-ready parking</h3><p>Dedicated parking with pre-installed EV cabling in Units 4, 5 and 6, making future charger installation easier.</p></div><div><span>03</span><h3>Room for more</h3><p>Additional basement storage in Units 4, 5 and 6 keeps everyday belongings organised, leaving more space for living.</p></div><div><span>04</span><h3>Peace of mind</h3><p>Buy with confidence knowing your new home comes with a 10-Year Master Build Guarantee, transferable upon purchase in accordance with the guarantee terms.</p></div></div></section>
   <section id="neighbourhood" class="neighbourhood"><div class="neighbourhood-map"><button class="neighbourhood-aerial-trigger" type="button" data-open-neighbourhood-aerial aria-label="View the full neighbourhood aerial image"><img src="/neighbourhood-aerial.jpg" alt="Annotated aerial view showing Eleven South and nearby Henderson amenities"></button></div><div><p class="eyebrow">Neighbourhood</p><h2>Well connected,<br>well placed.</h2><p>Morning commutes, weekend shopping and everyday essentials — all within easy reach.</p><p>Perfectly positioned in Henderson, Eleven South brings you close to WestCity Waitakere, The Boundary Shopping Centre and Henderson Train Station, with local schools, dining and recreational facilities nearby.</p><p>Spend less time getting there and more time enjoying what matters.</p></div></section>
-  <section id="enquire" class="enquire"><h2>Find your place<br>at Eleven South.</h2><div class="viewing-intro"><strong>Don’t be shy. Your private viewing awaits.</strong><p>Tell us when suits you, and we’ll be in touch to arrange the details.</p></div><form id="viewing-form" class="viewing-form"><label>Full name<input name="name" autocomplete="name" placeholder="Your full name" required maxlength="100"></label><label>Phone number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="e.g. 021 123 4567" aria-describedby="phone-hint" required maxlength="40"><span id="phone-hint" class="field-hint">Include at least 7 digits; spaces and + are fine.</span></label><label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-hint" required maxlength="254"><span id="email-hint" class="field-hint">Enter a valid email address, such as you@example.com.</span></label><label>Preferred viewing time<textarea name="message" placeholder="When would you like to book?" required maxlength="2000" rows="4"></textarea></label><div id="viewing-captcha"></div><button class="button light" type="submit" disabled>Request a private viewing <span aria-hidden="true">↗</span></button><p class="form-hint">Complete all fields to continue.</p><p id="viewing-status" role="status" aria-live="polite"></p></form></section>
+  ${enquiryMarkup()}
   <footer><a class="wordmark" href="/" aria-label="Eleven South home"><img src="/eleven-south-logo.png" alt="Eleven South"></a><div><p>11 South Pacific Place<br>Henderson, Auckland</p></div><p>© ${new Date().getFullYear()} Eleven South</p></footer></main>${mobileActions()}<dialog id="aerial-dialog" class="image-dialog"><button id="close-aerial-dialog" class="close" type="button" aria-label="Close aerial image">×</button><img src="/sales-aerial.jpg" alt="Full annotated aerial view of Units 2, 4, 5 and 6 at Eleven South"></dialog><dialog id="neighbourhood-aerial-dialog" class="image-dialog"><button id="close-neighbourhood-aerial-dialog" class="close" type="button" aria-label="Close neighbourhood aerial image">×</button><img src="/neighbourhood-aerial.jpg" alt="Full annotated aerial view showing Eleven South and nearby Henderson amenities"></dialog>`;
 }
 
@@ -101,45 +102,7 @@ document.addEventListener('click', event => {
   }
   if (link.matches('.story-copy a[href^="https://www.trademe.co.nz/"]')) marketingEvent('ContactSalesTeam');
 });
-const viewingForm = document.querySelector('#viewing-form');
-if (viewingForm) {
-  const status = document.querySelector('#viewing-status');
-  let widget;
-  const submit = viewingForm.querySelector('button');
-  let ready = false;
-  let sending = false;
-  const name = viewingForm.elements.name;
-  const phone = viewingForm.elements.phone;
-  const email = viewingForm.elements.email;
-  const message = viewingForm.elements.message;
-  function updateValidity() {
-    const phoneValid = /^[+\d\s().-]+$/.test(phone.value.trim()) && (phone.value.match(/\d/g) || []).length >= 7;
-    email.setCustomValidity('');
-    const emailValid = email.validity.valid && /^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(email.value.trim());
-    phone.setCustomValidity(phoneValid || !phone.value ? '' : 'Enter a phone number with at least 7 digits.');
-    email.setCustomValidity(emailValid || !email.value ? '' : 'Enter a valid email address, such as you@example.com.');
-    submit.disabled = !ready || sending || !name.value.trim() || !phoneValid || !emailValid || !message.value.trim();
-  }
-  viewingForm.addEventListener('input', updateValidity);
-  fetch('/api/viewing-config').then(response => { if (!response.ok) throw new Error(); return response.json(); }).then(config => {
-    if (!config.siteKey || !window.turnstile) throw new Error();
-    widget = window.turnstile.render('#viewing-captcha', { sitekey: config.siteKey });
-    ready = true; updateValidity();
-  }).catch(() => { status.textContent = 'The enquiry form is temporarily unavailable. Please try again later.'; viewingForm.querySelector('button').disabled = true; });
-  viewingForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    const button = viewingForm.querySelector('button');
-    const data = new FormData(viewingForm);
-    if (!data.get('cf-turnstile-response')) { status.textContent = 'Please complete the CAPTCHA before sending.'; return; }
-    sending = true; updateValidity(); status.textContent = 'Sending your request…';
-    try {
-      const response = await fetch('/api/viewing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(data)) });
-      if (!response.ok) throw new Error();
-      viewingForm.reset(); status.textContent = 'Your request has been sent. We’ll be in touch to arrange your viewing.'; marketingEvent('Lead', true);
-    } catch { status.textContent = 'Your request was not sent. Please try again.'; }
-    finally { if (widget !== undefined) window.turnstile.reset(widget); sending = false; updateValidity(); }
-  });
-}
+setupEnquiry();
 document.querySelector('.menu')?.addEventListener('click', (event) => {
   const links = document.querySelector('.nav-links');
   links.classList.toggle('open');
