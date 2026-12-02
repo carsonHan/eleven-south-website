@@ -6,7 +6,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/viewing-config' && request.method === 'GET') {
       if (!env.TURNSTILE_SITE_KEY || !env.TURNSTILE_SECRET_KEY || !env.RESEND_API_KEY || !env.MAIL_FROM || !env.SITE_HOSTNAME) return json({ error: 'Unavailable' }, 503);
-      return json({ siteKey: env.TURNSTILE_SITE_KEY });
+      return json({ siteKey: env.TURNSTILE_SITE_KEY, enquirySchemaVersion: 2 });
     }
     if (url.pathname !== '/api/viewing' || request.method !== 'POST') return json({ error: 'Not found' }, 404);
     if (!env.TURNSTILE_SECRET_KEY || !env.RESEND_API_KEY || !env.MAIL_FROM || !env.SITE_HOSTNAME) return json({ error: 'Unavailable' }, 503);
